@@ -1,6 +1,6 @@
 ---
 name: AdGuard Home (v1.0)
-version: 6.1.1-agh1.0.0
+version: 6.1.2-agh1.0.0
 slug: adguard
 description: Network-wide ads & trackers blocking DNS server
 url: https://github.com/hassio-addons/app-adguard-home
@@ -30,6 +30,7 @@ hassio_api: true
 hassio_role: manager
 map:
   - ssl
+  - addon_config:rw
 options:
   ssl: true
   certfile: fullchain.pem

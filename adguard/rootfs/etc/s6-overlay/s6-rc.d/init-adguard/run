@@ -26,6 +26,27 @@ function config_is_valid() {
     yq e --exit-status '.dns | type == "!!map"' "${file}" > /dev/null 2>&1
 }
 
+# One-time import of an existing configuration. Put AdGuardHome.yaml (and
+# optionally the "data" folder) in this app's config folder, then restart.
+readonly IMPORT_SRC="/config/AdGuardHome.yaml"
+readonly IMPORT_MARKER="/data/adguard/.imported"
+if bashio::fs.file_exists "${IMPORT_SRC}" && ! bashio::fs.file_exists "${IMPORT_MARKER}"; then
+    if config_is_valid "${IMPORT_SRC}"; then
+        bashio::log.info "Importing existing AdGuard Home configuration..."
+        mkdir -p /data/adguard
+        cp "${IMPORT_SRC}" "${CONFIG}" \
+            || bashio::exit.nok 'Failed importing the AdGuardHome configuration'
+        if [[ -d /config/data ]]; then
+            cp -a /config/data /data/adguard/ \
+                || bashio::log.warning "Failed importing the AdGuardHome data folder"
+        fi
+        touch "${IMPORT_MARKER}"
+        mv "${IMPORT_SRC}" "${IMPORT_SRC}.imported" || true
+    else
+        bashio::log.warning "${IMPORT_SRC} is not a valid configuration, skipping import"
+    fi
+fi
+
 if ! bashio::fs.file_exists "${CONFIG}"; then
     mkdir -p /data/adguard
     cp /etc/adguard/AdGuardHome.yaml "${CONFIG}"
